@@ -1,0 +1,40 @@
+# Docker Compose configuration for Scrooge Bank PostgreSQL database
+
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: scrooge_bank_db
+    restart: unless-stopped
+
+    # Environment variables for database setup
+    environment:
+      POSTGRES_DB: scrooge_bank
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_INITDB_ARGS: '--encoding=UTF-8' # Ensure UTF-8 encoding
+
+    ports:
+      - '5432:5432'
+
+    # Mount initialization scripts and create persistent volume
+    volumes:
+      # Initialization scripts run in alphabetical order on first container start
+      - ./database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+      # Persistent volume for database data - survives container restarts
+      - postgres_data:/var/lib/postgresql/data
+
+    # Health check to ensure database is ready before application starts
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d scrooge_bank']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+# Named volume for persistent database storage
+volumes:
+  postgres_data:
+    driver: local
