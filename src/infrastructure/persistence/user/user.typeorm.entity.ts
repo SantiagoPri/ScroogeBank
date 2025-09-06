@@ -5,6 +5,11 @@ import {
   CreateDateColumn,
 } from 'typeorm';
 
+export enum UserRole {
+  CUSTOMER = 'customer',
+  BANK_OPERATOR = 'bank_operator',
+}
+
 @Entity('users')
 export class UserTypeOrmEntity {
   @PrimaryGeneratedColumn('uuid')
@@ -18,9 +23,9 @@ export class UserTypeOrmEntity {
 
   @Column({
     type: 'enum',
-    enum: ['customer', 'bank_operator'],
+    enum: UserRole,
   })
-  role: 'customer' | 'bank_operator';
+  role: UserRole;
 
   @Column({ type: 'varchar', length: 255, unique: true, name: 'api_key' })
   apiKey: string;

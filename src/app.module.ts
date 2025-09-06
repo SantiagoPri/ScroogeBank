@@ -1,7 +1,8 @@
-import { Module } from '@nestjs/common';
+import { Module, ValidationPipe } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { APP_PIPE } from '@nestjs/core';
 import { DatabaseModule } from './infrastructure/database.module';
-import { PersistenceModule } from './infrastructure/persistence/persistence.module';
+import { PresentationModule } from './presentation/presentation.module';
 
 @Module({
   imports: [
@@ -10,9 +11,17 @@ import { PersistenceModule } from './infrastructure/persistence/persistence.modu
       envFilePath: '.env',
     }),
     DatabaseModule,
-    PersistenceModule,
+    PresentationModule,
   ],
-  controllers: [],
-  providers: [],
+  providers: [
+    {
+      provide: APP_PIPE,
+      useValue: new ValidationPipe({
+        transform: true,
+        whitelist: true,
+        forbidNonWhitelisted: true,
+      }),
+    },
+  ],
 })
 export class AppModule {}

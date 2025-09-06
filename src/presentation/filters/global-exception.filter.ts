@@ -1,10 +1,17 @@
-import { ExceptionFilter, Catch, ArgumentsHost, HttpException, HttpStatus } from '@nestjs/common';
+import {
+  ExceptionFilter,
+  Catch,
+  ArgumentsHost,
+  HttpException,
+  HttpStatus,
+} from '@nestjs/common';
 import { Response } from 'express';
 import { BaseDomainException } from '../../domain/exceptions/base-domain.exception';
 import { InsufficientFundsException } from '../../domain/exceptions/insufficient-funds.exception';
 import { AccountNotFoundException } from '../../domain/exceptions/account-not-found.exception';
 import { InvalidLoanAmountException } from '../../domain/exceptions/invalid-loan-amount.exception';
 import { BankStateException } from '../../domain/exceptions/bank-state.exception';
+import { UserAlreadyExistsException } from '../../domain/exceptions/user-already-exists.exception';
 
 @Catch()
 export class GlobalExceptionFilter implements ExceptionFilter {
@@ -36,7 +43,11 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     });
   }
 
-  private handleDomainException(exception: BaseDomainException): { status: HttpStatus; message: string; code: string } {
+  private handleDomainException(exception: BaseDomainException): {
+    status: HttpStatus;
+    message: string;
+    code: string;
+  } {
     const code = exception.code;
     const message = exception.message;
 
@@ -49,6 +60,8 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         return { status: HttpStatus.BAD_REQUEST, message, code };
       case BankStateException:
         return { status: HttpStatus.INTERNAL_SERVER_ERROR, message, code };
+      case UserAlreadyExistsException:
+        return { status: HttpStatus.BAD_REQUEST, message, code };
       default:
         return { status: HttpStatus.INTERNAL_SERVER_ERROR, message, code };
     }

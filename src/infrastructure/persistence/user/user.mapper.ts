@@ -1,5 +1,5 @@
 import { User } from '../../../domain/entities/user.entity';
-import { UserTypeOrmEntity } from './user.typeorm.entity';
+import { UserTypeOrmEntity, UserRole } from './user.typeorm.entity';
 
 export class UserMapper {
   static toDomain(entity: UserTypeOrmEntity): User {
@@ -7,7 +7,7 @@ export class UserMapper {
       entity.id,
       entity.email,
       entity.name,
-      entity.role,
+      entity.role as 'customer' | 'bank_operator',
       entity.apiKey,
       entity.createdAt,
     );
@@ -18,7 +18,7 @@ export class UserMapper {
     entity.id = user.id;
     entity.email = user.email;
     entity.name = user.name;
-    entity.role = user.role;
+    entity.role = user.role === 'customer' ? UserRole.CUSTOMER : UserRole.BANK_OPERATOR;
     entity.apiKey = user.apiKey;
     entity.createdAt = user.createdAt;
     return entity;
