@@ -28,4 +28,9 @@ export class UserRepositoryImpl implements UserRepository {
     const entity = await this.userRepository.findOne({ where: { email } });
     return entity ? UserMapper.toDomain(entity) : null;
   }
+
+  async findByApiKey(apiKey: string): Promise<User | null> {
+    const entity = await this.userRepository.findOne({ where: { apiKey } });
+    return entity ? UserMapper.toDomain(entity) : null;
+  }
 }

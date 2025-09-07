@@ -8,6 +8,8 @@ import {
   CloseAccountResponseDto,
 } from '../dtos/account.dto';
 import { ErrorResponseDto } from '../swagger/response-schemas';
+import { UserApiKeyAuth } from '../decorators/user-api-key.decorator';
+import { CurrentUser } from '../decorators/current-user.decorator';
 
 @ApiTags('accounts')
 @Controller('accounts')
@@ -18,10 +20,11 @@ export class AccountController {
   ) {}
 
   @Post()
+  @UserApiKeyAuth()
   @ApiOperation({
     summary: 'Open a new account',
     description:
-      'Creates a new account for a user. Each user can only have one account.',
+      'Creates a new account for the authenticated user. Each user can only have one account.',
   })
   @ApiResponse({
     status: 201,
@@ -34,19 +37,27 @@ export class AccountController {
       'Bad request - validation error or user already has an account',
     type: ErrorResponseDto,
   })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized - invalid or missing API key',
+    type: ErrorResponseDto,
+  })
   async openAccount(
     @Body() openAccountDto: OpenAccountDto,
+    @CurrentUser()
+    user: { id: string; email: string; name: string; apiKey: string },
   ): Promise<OpenAccountResponseDto> {
     return await this.openAccountUseCase.execute({
-      userId: openAccountDto.userId,
+      userId: user.id,
     });
   }
 
   @Delete(':accountId')
+  @UserApiKeyAuth()
   @ApiOperation({
     summary: 'Close an account',
     description:
-      'Closes an account. Account can only be closed if balance is exactly 0.',
+      'Closes an account owned by the authenticated user. Account can only be closed if balance is exactly 0.',
   })
   @ApiParam({
     name: 'accountId',
@@ -64,15 +75,23 @@ export class AccountController {
     type: ErrorResponseDto,
   })
   @ApiResponse({
+    status: 401,
+    description: 'Unauthorized - invalid or missing API key',
+    type: ErrorResponseDto,
+  })
+  @ApiResponse({
     status: 404,
     description: 'Account not found',
     type: ErrorResponseDto,
   })
   async closeAccount(
     @Param('accountId') accountId: string,
+    @CurrentUser()
+    user: { id: string; email: string; name: string; apiKey: string },
   ): Promise<CloseAccountResponseDto> {
     return await this.closeAccountUseCase.execute({
       accountId,
+      userId: user.id,
     });
   }
 }

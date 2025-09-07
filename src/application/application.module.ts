@@ -18,6 +18,7 @@ import { PersistenceModule } from '../infrastructure/persistence/persistence.mod
     OpenAccountUseCase,
     CloseAccountUseCase,
     ApiKeyGeneratorService,
+    PersistenceModule,
   ],
 })
 export class ApplicationModule {}
