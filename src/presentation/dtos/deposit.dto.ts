@@ -17,6 +17,21 @@ export class DepositRequestDto {
   amount: number;
 }
 
+export class WithdrawRequestDto {
+  @ApiProperty({
+    description: 'Amount to withdraw',
+    example: 50.25,
+    minimum: 0.01,
+  })
+  @IsNumber(
+    { maxDecimalPlaces: 2 },
+    { message: 'Amount must be a valid number with at most 2 decimal places' },
+  )
+  @IsPositive({ message: 'Amount must be positive' })
+  @Transform(({ value }) => parseFloat(value))
+  amount: number;
+}
+
 export class AccountResponseDto {
   @ApiProperty({
     description: 'Account ID',

@@ -1,5 +1,6 @@
 import { AccountNotCloseableException } from '../exceptions/account-not-closeable.exception';
 import { InvalidAmountException } from '../exceptions/invalid-amount.exception';
+import { InsufficientFundsException } from '../exceptions/insufficient-funds.exception';
 
 export class Account {
   constructor(
@@ -24,5 +25,15 @@ export class Account {
       throw new InvalidAmountException(amount);
     }
     this.balance += amount;
+  }
+
+  withdraw(amount: number): void {
+    if (amount <= 0) {
+      throw new InvalidAmountException(amount);
+    }
+    if (this.balance < amount) {
+      throw new InsufficientFundsException(this.id, amount, this.balance);
+    }
+    this.balance -= amount;
   }
 }

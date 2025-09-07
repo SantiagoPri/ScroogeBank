@@ -25,6 +25,13 @@ export class BankStateRepositoryImpl implements BankStateRepository {
     );
   }
 
+  async decrementMoney(amount: number, manager: EntityManager): Promise<void> {
+    await manager.query(
+      'UPDATE bank_state SET total_money = total_money - $1 WHERE id = 1',
+      [amount],
+    );
+  }
+
   async save(bankState: BankState): Promise<BankState> {
     const entity = BankStateMapper.toTypeOrm(bankState);
     const savedEntity = await this.bankStateRepository.save(entity);

@@ -48,4 +48,30 @@ export class AccountRepositoryImpl implements AccountRepository {
       [amount, accountId],
     );
   }
+
+  async findByIdWithLock(
+    accountId: string,
+    manager: EntityManager,
+  ): Promise<Account | null> {
+    const entity = await manager.findOne(AccountTypeOrmEntity, {
+      where: { id: accountId },
+      lock: { mode: 'pessimistic_write' },
+    });
+    return entity ? AccountMapper.toDomain(entity) : null;
+  }
+
+  async decrementBalance(
+    accountId: string,
+    amount: number,
+    manager: EntityManager,
+  ): Promise<void> {
+    const result = await manager.query(
+      'UPDATE accounts SET balance = balance - $1 WHERE id = $2 AND balance >= $1',
+      [amount, accountId],
+    );
+    // For PostgreSQL, check the rowCount property instead of affectedRows
+    if (result[1] === 0) {
+      throw new Error('Insufficient funds or account not found');
+    }
+  }
 }

@@ -12,4 +12,13 @@ export interface AccountRepository {
     amount: number,
     manager: EntityManager,
   ): Promise<void>;
+  findByIdWithLock(
+    accountId: string,
+    manager: EntityManager,
+  ): Promise<Account | null>;
+  decrementBalance(
+    accountId: string,
+    amount: number,
+    manager: EntityManager,
+  ): Promise<void>;
 }
