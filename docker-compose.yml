@@ -20,9 +20,8 @@ services:
 
     # Mount initialization scripts and create persistent volume
     volumes:
-      # Initialization scripts run in alphabetical order on first container start
+      # Only run schema initialization automatically on first container start
       - ./database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
-      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
       # Persistent volume for database data - survives container restarts
       - postgres_data:/var/lib/postgresql/data
 

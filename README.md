@@ -39,25 +39,28 @@ npm install
 
 ### 3. Set Up Database
 ```bash
-npm run db:setup
+docker-compose up -d
 ```
-This automated script will:
-- Copy `.env.example` to `.env` with default settings
+This will:
 - Start PostgreSQL container with Docker
-- Create database tables and relationships
-- Insert sample data for testing
-- Verify everything is working correctly
+- Create database tables and relationships automatically
 
 ### 4. Start the API Server
 ```bash
 npm run start:dev
 ```
 
+### 5. Add Sample Data (Optional)
+```bash
+npm run db:seed
+```
+This will populate the database with test users, accounts, transactions, and loan data.
+
 The API will be available at `http://localhost:3000`
 
 ## 🔑 Test API Keys
 
-The database setup includes pre-configured API keys for immediate testing:
+After running `npm run db:seed`, these pre-configured API keys are available for testing:
 
 - **Bank Operator**: `scr_dev_operator123`
   - Full access to all banking operations
@@ -88,13 +91,16 @@ Useful commands for database operations:
 
 ```bash
 # Start database container
-npm run db:start
+docker-compose up -d
 
 # Stop database container  
-npm run db:stop
+docker-compose down
 
-# Complete database setup (first time)
-npm run db:setup
+# Add sample data to existing database
+npm run db:seed
+
+# Fresh database (removes all data)
+docker-compose down -v && docker-compose up -d
 
 # View database logs
 docker-compose logs postgres
@@ -159,7 +165,7 @@ src/
 - Use test keys: `scr_dev_operator123` or `scr_dev_customer456`
 
 **Problem**: Missing sample data
-- **Solution**: Reset database with fresh setup: `npm run db:stop && npm run db:setup`
+- **Solution**: Add sample data with `npm run db:seed`
 
 ### Development Issues
 

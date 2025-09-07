@@ -1,6 +1,6 @@
 import { Injectable, Inject } from '@nestjs/common';
 import { randomUUID } from 'crypto';
-import { UserRepository } from '../../domain/repositories/user.repository.interface';
+import type { UserRepository } from '../../domain/repositories/user.repository.interface';
 import { User } from '../../domain/entities/user.entity';
 import { UserAlreadyExistsException } from '../../domain/exceptions/user-already-exists.exception';
 import { ApiKeyGeneratorService } from '../services/api-key-generator.service';

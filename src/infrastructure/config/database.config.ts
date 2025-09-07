@@ -13,7 +13,7 @@ export const getDatabaseConfig = (
     password: configService.get<string>('DB_PASSWORD', 'postgres'),
     database: configService.get<string>('DB_NAME', 'scrooge_bank'),
     entities: [UserTypeOrmEntity],
-    synchronize: true,
+    synchronize: false,
     logging: true,
   };
 };
