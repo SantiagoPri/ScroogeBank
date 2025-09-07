@@ -1,10 +1,11 @@
 import { AccountNotCloseableException } from '../exceptions/account-not-closeable.exception';
+import { InvalidAmountException } from '../exceptions/invalid-amount.exception';
 
 export class Account {
   constructor(
     public readonly id: string,
     public readonly userId: string,
-    public readonly balance: number,
+    public balance: number,
     public readonly createdAt: Date,
   ) {}
 
@@ -16,5 +17,12 @@ export class Account {
     if (!this.canClose()) {
       throw new AccountNotCloseableException(this.balance);
     }
+  }
+
+  deposit(amount: number): void {
+    if (amount <= 0) {
+      throw new InvalidAmountException(amount);
+    }
+    this.balance += amount;
   }
 }

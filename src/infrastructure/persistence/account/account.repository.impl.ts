@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, EntityManager } from 'typeorm';
 import { AccountRepository } from '../../../domain/repositories/account.repository.interface';
 import { Account } from '../../../domain/entities/account.entity';
 import { AccountTypeOrmEntity } from './account.typeorm.entity';
@@ -36,5 +36,16 @@ export class AccountRepositoryImpl implements AccountRepository {
   async existsByUserId(userId: string): Promise<boolean> {
     const count = await this.accountRepository.count({ where: { userId } });
     return count > 0;
+  }
+
+  async incrementBalance(
+    accountId: string,
+    amount: number,
+    manager: EntityManager,
+  ): Promise<void> {
+    await manager.query(
+      'UPDATE accounts SET balance = balance + $1 WHERE id = $2',
+      [amount, accountId],
+    );
   }
 }

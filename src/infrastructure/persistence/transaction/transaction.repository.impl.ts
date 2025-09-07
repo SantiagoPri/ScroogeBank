@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, EntityManager } from 'typeorm';
 import { TransactionRepository } from '../../../domain/repositories/transaction.repository.interface';
 import { Transaction } from '../../../domain/entities/transaction.entity';
 import { TransactionTypeOrmEntity } from './transaction.typeorm.entity';
@@ -37,6 +37,15 @@ export class TransactionRepositoryImpl implements TransactionRepository {
   async save(transaction: Transaction): Promise<Transaction> {
     const entity = TransactionMapper.toTypeOrm(transaction);
     const savedEntity = await this.transactionRepository.save(entity);
+    return TransactionMapper.toDomain(savedEntity);
+  }
+
+  async saveWithManager(
+    transaction: Transaction,
+    manager: EntityManager,
+  ): Promise<Transaction> {
+    const entity = TransactionMapper.toTypeOrm(transaction);
+    const savedEntity = await manager.save(TransactionTypeOrmEntity, entity);
     return TransactionMapper.toDomain(savedEntity);
   }
 

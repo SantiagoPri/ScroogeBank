@@ -1,4 +1,5 @@
 import { Account } from '../entities/account.entity';
+import { EntityManager } from 'typeorm';
 
 export interface AccountRepository {
   findById(id: string): Promise<Account | null>;
@@ -6,4 +7,9 @@ export interface AccountRepository {
   save(account: Account): Promise<Account>;
   delete(id: string): Promise<void>;
   existsByUserId(userId: string): Promise<boolean>;
+  incrementBalance(
+    accountId: string,
+    amount: number,
+    manager: EntityManager,
+  ): Promise<void>;
 }
