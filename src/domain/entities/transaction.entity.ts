@@ -9,7 +9,8 @@ export class Transaction {
   readonly userId: string;
   readonly type: TransactionType;
   readonly amount: number;
-  readonly timestamp: Date;
+  readonly description: string;
+  readonly createdAt: Date;
 
   constructor(
     id: string,
@@ -17,7 +18,8 @@ export class Transaction {
     userId: string,
     type: string,
     amount: number,
-    timestamp: Date = new Date(),
+    description: string,
+    createdAt: Date = new Date(),
   ) {
     if (!accountId) {
       throw new Error('Account ID must be provided');
@@ -40,7 +42,8 @@ export class Transaction {
     this.userId = userId;
     this.type = type as TransactionType;
     this.amount = amount;
-    this.timestamp = timestamp;
+    this.description = description;
+    this.createdAt = createdAt;
   }
 
   isDeposit(): boolean {

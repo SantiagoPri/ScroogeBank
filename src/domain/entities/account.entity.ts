@@ -1,6 +1,7 @@
 import { AccountNotCloseableException } from '../exceptions/account-not-closeable.exception';
 import { InvalidAmountException } from '../exceptions/invalid-amount.exception';
 import { InsufficientFundsException } from '../exceptions/insufficient-funds.exception';
+import { AccountLockedException } from '../exceptions/account-locked.exception';
 
 export class Account {
   constructor(
@@ -8,6 +9,7 @@ export class Account {
     public readonly userId: string,
     public balance: number,
     public readonly createdAt: Date,
+    public isLocked: boolean = false,
   ) {}
 
   canClose(): boolean {
@@ -28,6 +30,9 @@ export class Account {
   }
 
   withdraw(amount: number): void {
+    if (this.isLocked) {
+      throw new AccountLockedException(this.id);
+    }
     if (amount <= 0) {
       throw new InvalidAmountException(amount);
     }
@@ -35,5 +40,13 @@ export class Account {
       throw new InsufficientFundsException(this.id, amount, this.balance);
     }
     this.balance -= amount;
+  }
+
+  lock(): void {
+    this.isLocked = true;
+  }
+
+  unlock(): void {
+    this.isLocked = false;
   }
 }

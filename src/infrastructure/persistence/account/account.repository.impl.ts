@@ -69,9 +69,16 @@ export class AccountRepositoryImpl implements AccountRepository {
       'UPDATE accounts SET balance = balance - $1 WHERE id = $2 AND balance >= $1',
       [amount, accountId],
     );
-    // For PostgreSQL, check the rowCount property instead of affectedRows
     if (result[1] === 0) {
       throw new Error('Insufficient funds or account not found');
     }
   }
+
+  async updateLockStatus(accountId: string, isLocked: boolean): Promise<void> {
+    await this.accountRepository.query(
+      'UPDATE accounts SET is_locked = $1 WHERE id = $2',
+      [isLocked, accountId],
+    );
+  }
 }
+s;

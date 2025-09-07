@@ -8,6 +8,7 @@ export class AccountMapper {
       entity.userId,
       Number(entity.balance),
       entity.createdAt,
+      entity.isLocked,
     );
   }
 
@@ -16,6 +17,7 @@ export class AccountMapper {
     entity.id = account.id;
     entity.userId = account.userId;
     entity.balance = account.balance;
+    entity.isLocked = account.isLocked;
     entity.createdAt = account.createdAt;
     return entity;
   }

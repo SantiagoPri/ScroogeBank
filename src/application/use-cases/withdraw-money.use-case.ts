@@ -52,6 +52,7 @@ export class WithdrawMoneyUseCase {
         userId,
         'withdrawal',
         amount,
+        `Withdrawal of $${amount}`,
       );
 
       await this.transactionRepository.saveWithManager(transaction, manager);

@@ -21,7 +21,7 @@ export class TransactionRepositoryImpl implements TransactionRepository {
   async findByAccountId(accountId: string): Promise<Transaction[]> {
     const entities = await this.transactionRepository.find({
       where: { accountId },
-      order: { timestamp: 'DESC' },
+      order: { createdAt: 'DESC' },
     });
     return entities.map((entity) => TransactionMapper.toDomain(entity));
   }
@@ -29,7 +29,7 @@ export class TransactionRepositoryImpl implements TransactionRepository {
   async findByUserId(userId: string): Promise<Transaction[]> {
     const entities = await this.transactionRepository.find({
       where: { userId },
-      order: { timestamp: 'DESC' },
+      order: { createdAt: 'DESC' },
     });
     return entities.map((entity) => TransactionMapper.toDomain(entity));
   }
@@ -56,7 +56,7 @@ export class TransactionRepositoryImpl implements TransactionRepository {
   ): Promise<Transaction[]> {
     const entities = await this.transactionRepository.find({
       where: { accountId },
-      order: { timestamp: 'DESC' },
+      order: { createdAt: 'DESC' },
       skip: offset,
       take: limit,
     });
@@ -70,7 +70,19 @@ export class TransactionRepositoryImpl implements TransactionRepository {
   ): Promise<Transaction[]> {
     const entities = await this.transactionRepository.find({
       where: { userId },
-      order: { timestamp: 'DESC' },
+      order: { createdAt: 'DESC' },
+      skip: offset,
+      take: limit,
+    });
+    return entities.map((entity) => TransactionMapper.toDomain(entity));
+  }
+
+  async findAllPaginated(
+    offset: number,
+    limit: number,
+  ): Promise<Transaction[]> {
+    const entities = await this.transactionRepository.find({
+      order: { createdAt: 'DESC' },
       skip: offset,
       take: limit,
     });

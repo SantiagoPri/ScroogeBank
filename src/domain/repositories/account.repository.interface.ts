@@ -21,4 +21,5 @@ export interface AccountRepository {
     amount: number,
     manager: EntityManager,
   ): Promise<void>;
+  updateLockStatus(accountId: string, isLocked: boolean): Promise<void>;
 }

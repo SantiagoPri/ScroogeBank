@@ -22,6 +22,9 @@ export class TransactionTypeOrmEntity {
   @Column({ type: 'decimal', precision: 15, scale: 2 })
   amount: number;
 
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  description: string;
+
   @CreateDateColumn({ name: 'created_at' })
-  timestamp: Date;
+  createdAt: Date;
 }

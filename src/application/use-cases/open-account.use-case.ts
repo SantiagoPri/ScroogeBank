@@ -13,6 +13,7 @@ export interface OpenAccountResponse {
   id: string;
   userId: string;
   balance: number;
+  isLocked: boolean;
   createdAt: Date;
 }
 
@@ -41,6 +42,7 @@ export class OpenAccountUseCase {
       id: createdAccount.id,
       userId: createdAccount.userId,
       balance: createdAccount.balance,
+      isLocked: createdAccount.isLocked,
       createdAt: createdAccount.createdAt,
     };
   }

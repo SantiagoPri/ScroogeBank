@@ -20,4 +20,5 @@ export interface TransactionRepository {
     offset: number,
     limit: number,
   ): Promise<Transaction[]>;
+  findAllPaginated(offset: number, limit: number): Promise<Transaction[]>;
 }

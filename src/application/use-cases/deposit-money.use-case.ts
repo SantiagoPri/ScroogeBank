@@ -52,6 +52,7 @@ export class DepositMoneyUseCase {
         userId,
         'deposit',
         amount,
+        `Deposit of $${amount}`,
       );
 
       await this.transactionRepository.saveWithManager(transaction, manager);

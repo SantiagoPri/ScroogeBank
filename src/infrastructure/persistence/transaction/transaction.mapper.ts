@@ -9,7 +9,8 @@ export class TransactionMapper {
       entity.userId,
       entity.type,
       Number(entity.amount),
-      entity.timestamp,
+      entity.description || `${entity.type} transaction`,
+      entity.createdAt,
     );
   }
 
@@ -20,7 +21,8 @@ export class TransactionMapper {
     entity.userId = transaction.userId;
     entity.type = transaction.type;
     entity.amount = transaction.amount;
-    entity.timestamp = transaction.timestamp;
+    entity.description = transaction.description;
+    entity.createdAt = transaction.createdAt;
     return entity;
   }
 }
