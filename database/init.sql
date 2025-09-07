@@ -21,6 +21,7 @@ CREATE TABLE accounts (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     balance DECIMAL(10,2) NOT NULL DEFAULT 0.00 CHECK (balance >= 0),
+    is_locked BOOLEAN NOT NULL DEFAULT FALSE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     -- we should check this out for soft delete
     CONSTRAINT unique_user_account UNIQUE (user_id)
@@ -41,6 +42,7 @@ CREATE TABLE transactions (
     account_id UUID NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
     type VARCHAR(20) NOT NULL CHECK (type IN ('deposit', 'withdrawal')),
     amount DECIMAL(10,2) NOT NULL CHECK (amount > 0),
+    description TEXT,
     timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -69,6 +71,7 @@ CREATE INDEX idx_users_api_key ON users(api_key);
 -- Index for user lookups by email
 CREATE INDEX idx_users_email ON users(email);
 
+
 -- Comments for better documentation
 -- COMMENT ON TABLE users IS 'Stores customer and bank operator user information';
 -- COMMENT ON TABLE accounts IS 'Customer accounts with current balance (one per user)';
@@ -79,7 +82,9 @@ CREATE INDEX idx_users_email ON users(email);
 -- COMMENT ON COLUMN users.role IS 'Either customer or bank_operator';
 -- COMMENT ON COLUMN users.api_key IS 'Unique API key for authentication';
 -- COMMENT ON COLUMN accounts.balance IS 'Current account balance, cannot be negative';
+-- COMMENT ON COLUMN accounts.is_locked IS 'When true, withdrawals are blocked but deposits allowed';
 -- COMMENT ON COLUMN loans.amount IS 'Original loan amount (never changes)';
 -- COMMENT ON COLUMN loans.remaining_balance IS 'Amount still owed on the loan';
 -- COMMENT ON COLUMN transactions.type IS 'Either deposit or withdrawal';
+-- COMMENT ON COLUMN transactions.description IS 'Optional description for the transaction';
 -- COMMENT ON COLUMN bank_state.id IS 'Always 1 to enforce singleton pattern';

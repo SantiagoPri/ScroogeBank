@@ -5,7 +5,8 @@ A robust banking API built with NestJS and TypeScript, designed for technically 
 ## 🏦 Features
 
 - **Account Management**: Create and manage customer accounts with secure balance tracking
-- **Transaction Processing**: Handle deposits and withdrawals with complete audit trails  
+- **Account Lock/Unlock**: Freeze accounts to prevent withdrawals while allowing deposits
+- **Transaction Processing**: Handle deposits and withdrawals with complete audit trails
 - **Loan System**: Apply for loans and manage repayment schedules
 - **Bank Operations**: Monitor total bank reserves and system health
 - **API Key Authentication**: Secure access with role-based permissions (customer vs operator)
@@ -27,34 +28,46 @@ Before running this project, ensure you have the following installed:
 Follow these steps to get the Scrooge Bank API up and running:
 
 ### 1. Clone the Repository
+
 ```bash
 git clone <repository-url>
 cd ScroogeBank
 ```
 
 ### 2. Install Dependencies
+
 ```bash
 npm install
 ```
 
 ### 3. Set Up Database
+
 ```bash
 docker-compose up -d
 ```
+
 This will:
+
 - Start PostgreSQL container with Docker
 - Create database tables and relationships automatically
 
-### 4. Start the API Server
-```bash
-npm run start:dev
-```
+### 4. Initialize Database (Required)
 
-### 5. Add Sample Data (Optional)
 ```bash
 npm run db:seed
 ```
-This will populate the database with test users, accounts, transactions, and loan data.
+
+This will:
+
+- Set up the initial bank state with $250,000
+- Create essential test users with API keys
+- Provide a clean starting state for testing
+
+### 5. Start the API Server
+
+```bash
+npm run start:dev
+```
 
 The API will be available at `http://localhost:3000`
 
@@ -62,16 +75,56 @@ The API will be available at `http://localhost:3000`
 
 After running `npm run db:seed`, these pre-configured API keys are available for testing:
 
-- **Bank Operator**: `scr_dev_operator123`
-  - Full access to all banking operations
+- **Bank Operator**: `scr_op_789xyz456abc123def890ghi567jkl234`
+  - Full access to all banking operations including account lock/unlock
   - Can view bank reserves and system statistics
-  
-- **Customer**: `scr_dev_customer456`  
-  - Access to personal account operations
+  - Can manage any customer account
+- **Customer**: `scr_cust_412edab1365d3afc406100fab1fcc731`
+  - Can create and manage personal account
   - Can deposit, withdraw, apply for loans
-  - Pre-loaded with $1,200 balance and sample transaction history
+  - Can lock/unlock own account
+  - Starts with clean state - no pre-existing account or data
 
 Use these keys in the `x-api-key` header when making API requests.
+
+## 👤 Creating Bank Operators
+
+For production deployments, create additional bank operators using the secure CLI tool:
+
+```bash
+npm run create-operator
+```
+
+This interactive command will:
+
+- Prompt for bank operator email and name
+- Generate a secure API key
+- Store the operator in the database
+- Display the API key **once** (save it securely!)
+
+### Security Design
+
+**Why CLI-only for bank operators?**
+
+Bank operator creation is intentionally **not exposed via API** for security reasons:
+
+- **Privilege Escalation Prevention**: No API endpoint can be exploited to create admin users
+- **Physical Access Required**: Bank operator creation requires direct server/database access
+- **Audit Trail**: CLI usage is typically logged and traceable to specific administrators
+- **Separation of Duties**: Administrative tasks are isolated from customer-facing API operations
+
+This follows the principle that **administrative operations should require higher privileges** than what the API itself possesses. Even if the API is compromised, attackers cannot create new administrative users.
+
+## 📖 Using the Application
+
+**For Administrative Tasks:**
+
+- Create additional bank operators using the CLI tool: `npm run create-operator`
+
+**For API Operations:**
+
+- All customer and banking operations are available via REST endpoints
+- Visit the interactive Swagger documentation for complete API reference
 
 ## 📚 API Documentation
 
@@ -80,6 +133,7 @@ Once the server is running, visit the interactive Swagger documentation:
 **http://localhost:3000/api/docs**
 
 The documentation includes:
+
 - Complete API reference with request/response examples
 - Authentication setup (click "Authorize" and enter an API key)
 - Interactive testing interface for all endpoints
@@ -88,46 +142,6 @@ The documentation includes:
 ## 💾 Database Management
 
 Useful commands for database operations:
-
-```bash
-# Start database container
-docker-compose up -d
-
-# Stop database container  
-docker-compose down
-
-# Add sample data to existing database
-npm run db:seed
-
-# Fresh database (removes all data)
-docker-compose down -v && docker-compose up -d
-
-# View database logs
-docker-compose logs postgres
-
-# Connect directly to database
-docker exec -it scrooge_bank_db psql -U postgres -d scrooge_bank
-```
-
-## 🛠 Development Commands
-
-```bash
-# Start development server with hot reload
-npm run start:dev
-
-# Build production bundle
-npm run build
-
-# Run tests
-npm test
-
-# Run end-to-end tests
-npm run test:e2e
-
-# Lint and format code
-npm run lint
-npm run format
-```
 
 ## 🏗 Architecture
 
@@ -141,50 +155,20 @@ src/
 └── presentation/    # REST controllers, DTOs, Swagger docs
 ```
 
-## 🔧 Troubleshooting
+## Self-Directed User Story
 
-### Docker Issues
+"As an account owner, I should be able to lock/unlock my account to prevent unauthorized withdrawals while still allowing deposits."
 
-**Problem**: "Docker is not running" error
-- **Solution**: Start Docker Desktop and wait for it to fully initialize
+**Why did you decide to pick that story?**
 
-**Problem**: "Port 5432 is already in use"  
-- **Solution**: Stop existing PostgreSQL services or change the port in `docker-compose.yml`
+Real banking need: Account freezing is a standard security feature in actual banks
+Shows advanced domain logic: Conditional business rules (block withdrawals, allow deposits)
+Demonstrates proper error handling: Using 423 Locked HTTP status code appropriately
 
-**Problem**: Database container fails to start
-- **Solution**: Check logs with `docker-compose logs postgres` and ensure sufficient disk space
+**What is the user value this story delivers?**
 
-### Application Issues
+Security: Users can instantly stop unauthorized withdrawals if their account is compromised
+Flexibility: Deposits still work (salary, refunds) while account is frozen for investigation
+Self-service: No need to contact customer support for basic account security
 
-**Problem**: "Cannot connect to database" error
-- **Solution**: Ensure database container is running with `npm run db:start`
-- Verify connection settings in `.env` file match `docker-compose.yml`
-
-**Problem**: API returns 401 Unauthorized
-- **Solution**: Include valid `x-api-key` header in requests
-- Use test keys: `scr_dev_operator123` or `scr_dev_customer456`
-
-**Problem**: Missing sample data
-- **Solution**: Add sample data with `npm run db:seed`
-
-### Development Issues
-
-**Problem**: TypeScript compilation errors
-- **Solution**: Ensure all dependencies installed with `npm install`
-- Check Node.js version compatibility (v18+ recommended)
-
-**Problem**: ESLint/Prettier formatting conflicts
-- **Solution**: Run `npm run format` followed by `npm run lint`
-
----
-
-## 📞 Support
-
-For technical issues or questions about this banking API:
-
-1. Check the troubleshooting section above
-2. Review the Swagger documentation at `/api/docs`
-3. Examine the database schema in `database/init.sql`
-4. Check application logs for detailed error messages
-
-Built with ❤️ using NestJS, TypeScript, and PostgreSQL
+Simple, practical banking security that users actually need.

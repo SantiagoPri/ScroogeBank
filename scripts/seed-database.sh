@@ -24,9 +24,8 @@ docker exec -i scrooge_bank_db psql -U postgres -d scrooge_bank < database/seed.
 
 echo "✅ Database seeding completed successfully!"
 echo ""
-echo "Sample data available:"
-echo "  - Bank Operator API Key: scr_dev_operator123"
-echo "  - Customer API Key: scr_dev_customer456"
-echo "  - Customer Account Balance: $1,200.00" 
-echo "  - Sample Loan: $5,000 original, $3,750 remaining"
+echo "Initial state ready for testing:"
+echo "  - Bank Operator API Key: scr_op_789xyz456abc123def890ghi567jkl234"
+echo "  - Customer API Key: scr_cust_412edab1365d3afc406100fab1fcc731"
 echo "  - Bank Total: $250,000 available"
+echo "  - Clean state: No existing accounts, customers can create via API"
