@@ -13,11 +13,11 @@ import { CurrentUser } from '../decorators/current-user.decorator';
 import { DepositRequestDto, AccountResponseDto } from '../dtos/deposit.dto';
 
 @ApiTags('Transactions')
-@Controller('accounts/:accountId/transactions')
+@Controller('transactions')
 export class TransactionsController {
   constructor(private readonly depositMoneyUseCase: DepositMoneyUseCase) {}
 
-  @Post('deposit')
+  @Post('accounts/:accountId/deposit')
   @HttpCode(HttpStatus.OK)
   @UserApiKeyAuth()
   @ApiOperation({
