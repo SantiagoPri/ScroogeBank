@@ -9,6 +9,7 @@ import { REPOSITORY_TOKENS } from '../tokens/repository.tokens';
 export interface CreateUserRequest {
   email: string;
   name: string;
+  role?: 'customer' | 'bank_operator';
 }
 
 export interface CreateUserResponse {
@@ -32,13 +33,14 @@ export class CreateUserUseCase {
       throw new UserAlreadyExistsException(request.email);
     }
 
-    const apiKey = this.apiKeyGenerator.generateApiKey('customer');
+    const role = request.role || 'customer';
+    const apiKey = this.apiKeyGenerator.generateApiKey(role);
 
     const user = new User(
       randomUUID(),
       request.email,
       request.name,
-      'customer',
+      role,
       apiKey,
       new Date(),
     );
