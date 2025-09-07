@@ -4,14 +4,14 @@ A robust banking API built with NestJS and TypeScript, designed for technically 
 
 ## 🏦 Features
 
-- **Account Management**: Create and manage customer accounts with secure balance tracking
-- **Account Lock/Unlock**: Freeze accounts to prevent withdrawals while allowing deposits
-- **Transaction Processing**: Handle deposits and withdrawals with complete audit trails
-- **Loan System**: Apply for loans and manage repayment schedules
-- **Bank Operations**: Monitor total bank reserves and system health
-- **API Key Authentication**: Secure access with role-based permissions (customer vs operator)
-- **Comprehensive Documentation**: Interactive Swagger API documentation
-- **Clean Architecture**: Domain-driven design with proper separation of concerns
+- **Account Management - DONE**: Create and manage customer accounts with secure balance tracking
+- **Transaction Processing - DONE**: Handle deposits and withdrawals
+- **API Key Authentication - DONE**: Secure access with role-based permissions (customer vs operator)
+- **Comprehensive Documentation - DONE**: Interactive Swagger API documentation
+- **Clean Architecture - DONE**: Domain-driven design with proper separation of concerns
+- **Account Lock/Unlock - DONE**: Freeze accounts to prevent withdrawals while allowing deposits, read explanation at end of page
+- **End to End testing - TODO**: Create end to end testing for 2 or 3 endpoints in a single flow
+- **Loan System - TODO**: Apply for loans and manage repayment schedules
 
 ## 📋 Prerequisites
 
@@ -106,25 +106,7 @@ This interactive command will:
 
 **Why CLI-only for bank operators?**
 
-Bank operator creation is intentionally **not exposed via API** for security reasons:
-
-- **Privilege Escalation Prevention**: No API endpoint can be exploited to create admin users
-- **Physical Access Required**: Bank operator creation requires direct server/database access
-- **Audit Trail**: CLI usage is typically logged and traceable to specific administrators
-- **Separation of Duties**: Administrative tasks are isolated from customer-facing API operations
-
-This follows the principle that **administrative operations should require higher privileges** than what the API itself possesses. Even if the API is compromised, attackers cannot create new administrative users.
-
-## 📖 Using the Application
-
-**For Administrative Tasks:**
-
-- Create additional bank operators using the CLI tool: `npm run create-operator`
-
-**For API Operations:**
-
-- All customer and banking operations are available via REST endpoints
-- Visit the interactive Swagger documentation for complete API reference
+Bank operator creation is intentionally **not exposed via API** for security reasons
 
 ## 📚 API Documentation
 
