@@ -1,6 +1,7 @@
 import { TypeOrmModuleOptions } from '@nestjs/typeorm';
 import { ConfigService } from '@nestjs/config';
 import { UserTypeOrmEntity } from '../persistence/user/user.typeorm.entity';
+import { AccountTypeOrmEntity } from '../persistence/account/account.typeorm.entity';
 
 export const getDatabaseConfig = (
   configService: ConfigService,
@@ -12,7 +13,7 @@ export const getDatabaseConfig = (
     username: configService.get<string>('DB_USER', 'postgres'),
     password: configService.get<string>('DB_PASSWORD', 'postgres'),
     database: configService.get<string>('DB_NAME', 'scrooge_bank'),
-    entities: [UserTypeOrmEntity],
+    entities: [UserTypeOrmEntity, AccountTypeOrmEntity],
     synchronize: false,
     logging: true,
   };

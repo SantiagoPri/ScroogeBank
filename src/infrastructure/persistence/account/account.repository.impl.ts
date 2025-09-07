@@ -1,7 +1,40 @@
 import { Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
 import { AccountRepository } from '../../../domain/repositories/account.repository.interface';
+import { Account } from '../../../domain/entities/account.entity';
+import { AccountTypeOrmEntity } from './account.typeorm.entity';
+import { AccountMapper } from './account.mapper';
 
 @Injectable()
 export class AccountRepositoryImpl implements AccountRepository {
-  // Repository implementation placeholder
+  constructor(
+    @InjectRepository(AccountTypeOrmEntity)
+    private readonly accountRepository: Repository<AccountTypeOrmEntity>,
+  ) {}
+
+  async findById(id: string): Promise<Account | null> {
+    const entity = await this.accountRepository.findOne({ where: { id } });
+    return entity ? AccountMapper.toDomain(entity) : null;
+  }
+
+  async findByUserId(userId: string): Promise<Account | null> {
+    const entity = await this.accountRepository.findOne({ where: { userId } });
+    return entity ? AccountMapper.toDomain(entity) : null;
+  }
+
+  async save(account: Account): Promise<Account> {
+    const entity = AccountMapper.toTypeOrm(account);
+    const savedEntity = await this.accountRepository.save(entity);
+    return AccountMapper.toDomain(savedEntity);
+  }
+
+  async delete(id: string): Promise<void> {
+    await this.accountRepository.delete(id);
+  }
+
+  async existsByUserId(userId: string): Promise<boolean> {
+    const count = await this.accountRepository.count({ where: { userId } });
+    return count > 0;
+  }
 }
