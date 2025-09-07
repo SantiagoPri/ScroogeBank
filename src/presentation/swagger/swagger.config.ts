@@ -4,7 +4,9 @@ import { INestApplication } from '@nestjs/common';
 export function setupSwagger(app: INestApplication): void {
   const config = new DocumentBuilder()
     .setTitle('Scrooge Bank API')
-    .setDescription('Banking API for account management, transactions, and loans')
+    .setDescription(
+      'Banking API for account management, transactions, and loans',
+    )
     .setVersion('1.0')
     .addApiKey(
       {

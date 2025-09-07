@@ -6,7 +6,7 @@ export class AccountMapper {
     return new Account(
       entity.id,
       entity.userId,
-      entity.balance,
+      Number(entity.balance),
       entity.createdAt,
     );
   }
